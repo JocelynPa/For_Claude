@@ -348,6 +348,57 @@ premier lancement authentifié, l'app demande la permission de notification
 puis enregistre le token auprès du backend (`POST /settings/device-token`).
 Rien à faire côté NAS/serveur au-delà de la configuration `.env` ci-dessus.
 
+## 14. Sauvegarde automatique de la base de données
+
+Une migration de stockage sur le NAS a déjà fait disparaître silencieusement
+le volume Docker `postgres-data` (Docker, ne retrouvant plus l'ancien
+volume, en a recréé un vide avec le même nom — aucune erreur, juste une
+base vide au redémarrage). `deploy/backup-postgres.sh` exporte la base tous
+les jours vers un dossier partagé ordinaire (pas dans `@docker/volumes/...`
+— ce chemin caché est justement ce qui a été perdu), pour que ça survive à
+un futur incident de ce type et que ce soit visible par Hyper
+Backup/Cloud Sync si vous voulez une copie hors NAS.
+
+### 14.1 Lancer manuellement une première fois
+
+```bash
+cd deploy
+./backup-postgres.sh
+```
+
+Vérifiez qu'un fichier `tesla_companion-AAAAMMJJ-HHMMSS.sql.gz` non vide
+apparaît dans `/volume1/docker/backups/postgres` (ajustez ce chemin en tête
+du script si votre dossier de dépôt n'est pas sous `/volume1/docker`).
+
+### 14.2 Planifier l'exécution quotidienne
+
+Dans le Planificateur de tâches du NAS (DSM → Panneau de configuration →
+Planificateur de tâches → Créer → Tâche déclenchée → Script défini par
+l'utilisateur), même principe que pour `update-route53-ip.sh` (§2) :
+tous les jours, exécutez :
+
+```bash
+/volume1/docker/deploy/backup-postgres.sh >> /volume1/docker/backups/postgres/backup.log 2>&1
+```
+
+(adaptez le chemin au dépôt réel sur votre NAS). Conservation par défaut :
+14 jours (`RETENTION_DAYS` dans le script) — les fichiers plus anciens sont
+supprimés automatiquement à chaque exécution.
+
+### 14.3 Restaurer une sauvegarde
+
+```bash
+cd deploy
+gunzip -c /volume1/docker/backups/postgres/tesla_companion-AAAAMMJJ-HHMMSS.sql.gz \
+  | docker compose exec -T postgres psql -U tesla_companion tesla_companion
+```
+
+⚠️ Ceci rejoue le dump sur la base **existante** — si des tables créées
+après coup (par `prisma migrate deploy`) existent déjà, attendez-vous à des
+erreurs "already exists" sur ces tables précises (sans incidence sur les
+données déjà restaurées). Pour une restauration propre sur une base vide,
+repartez d'un volume fraîchement initialisé (§7) avant de rejouer le dump.
+
 ## Mises à jour
 
 ```bash

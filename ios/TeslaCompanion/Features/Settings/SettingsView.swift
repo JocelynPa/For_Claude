@@ -1,6 +1,17 @@
 import SwiftUI
 
 struct SettingsView: View {
+    // ⚠️ TEMPORARY — flip back to `false` (or delete this flag and the
+    // `||` below) once the real RevenueCat project/entitlement/products
+    // exist (see README "Ce qui reste à faire"). Until then, `purchases
+    // .isPremium` can never be true (no real entitlement to check against),
+    // which would permanently block setting a Sentry auto-action from the
+    // app even for an account manually marked "premium" in Postgres —
+    // this flag unblocks just that one client-side check so the feature
+    // stays usable while RevenueCat setup is pending. The backend's own
+    // premium check (routes/settings.ts) is unaffected either way.
+    private let skipClientPremiumCheckForAutoAction = true
+
     @EnvironmentObject private var auth: AuthManager
     @EnvironmentObject private var environment: AppEnvironment
     @EnvironmentObject private var purchases: PurchasesManager
@@ -144,7 +155,7 @@ struct SettingsView: View {
                 // too, see backend/src/routes/settings.ts) — route to the
                 // paywall instead of sending a request that would just be
                 // rejected.
-                guard newValue == .none || purchases.isPremium else {
+                guard newValue == .none || purchases.isPremium || skipClientPremiumCheckForAutoAction else {
                     showPaywall = true
                     return
                 }
