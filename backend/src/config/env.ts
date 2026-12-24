@@ -28,6 +28,17 @@ const schema = z.object({
     .transform((value) => value === "true"),
   APP_REDIRECT_SCHEME: z.string().default("teslacompanion"),
   REVENUECAT_WEBHOOK_SECRET: z.string().optional(),
+  // Gates the Premium-only features (sentry-timeline reads, setting/firing
+  // a non-"none" sentryAutoAction — see routes/settings.ts, routes/
+  // vehicles.ts, telemetry/ingestor.ts). Defaults to OFF: RevenueCat's
+  // actual App Store Connect products/entitlement don't exist yet, so
+  // nobody can legitimately become "premium" — enforcing the gate before
+  // then just breaks the app for its one real user. Flip to "true" once
+  // RevenueCat is fully configured (see README).
+  PREMIUM_GATING_ENABLED: z
+    .string()
+    .default("false")
+    .transform((value) => value === "true"),
   // Fleet Telemetry ingestion (Sentry timeline). Optional: the backend runs
   // fine without it, it just won't ingest real Sentry timeline data — see
   // deploy/README.md.
