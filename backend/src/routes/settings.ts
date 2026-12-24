@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { env } from "../config/env.js";
 import { prisma } from "../db/prisma.js";
 import { authenticate } from "../middleware/authenticate.js";
 
@@ -67,7 +68,7 @@ export async function settingsRoutes(app: FastifyInstance) {
     // Auto-action (honk/flash/lock on detection) is Premium-only — "none"
     // stays free for everyone. Checked here (not just hinted at in the
     // app's UI) since the client-side check is trivially bypassable.
-    if (body.sentryAutoAction !== undefined && body.sentryAutoAction !== "none") {
+    if (env.PREMIUM_GATING_ENABLED && body.sentryAutoAction !== undefined && body.sentryAutoAction !== "none") {
       const user = await prisma.user.findUniqueOrThrow({ where: { id: request.userId! } });
       if (user.subscriptionStatus !== "premium") {
         return reply.code(403).send({ error: "premium_required" });

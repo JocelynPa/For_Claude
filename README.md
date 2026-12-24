@@ -92,9 +92,13 @@ compilation.
   avant), branché sur le SDK RevenueCat (achat/restauration réels, voir
   `PurchasesManager.swift`) — prix et durée d'essai viennent directement du
   produit configuré dans App Store Connect, plus de valeurs codées en dur.
-  Les fonctionnalités Premium (timeline, action automatique, historique)
-  sont réellement verrouillées côté backend pour les non-abonnés (voir
-  `routes/settings.ts` et `routes/vehicles.ts`)
+  Le verrouillage réel des fonctionnalités Premium (timeline, action
+  automatique) existe côté backend (voir `routes/settings.ts` et
+  `routes/vehicles.ts`) mais est **désactivé par défaut**
+  (`PREMIUM_GATING_ENABLED=false`) tant que RevenueCat n'est pas
+  configuré avec de vrais produits/entitlement — l'activer avant ça
+  bloquerait l'app pour son seul utilisateur réel, qui ne peut pas encore
+  légitimement devenir "premium"
 - **Réglages** : abonnement, notifications, action Sentry automatique,
   appairage de la clé virtuelle, déconnexion
 
@@ -104,7 +108,10 @@ compilation.
   `ios/project.yml`), produits `premium_monthly`/`premium_yearly`, et
   l'entitlement nommé exactement `premium` (voir
   `PurchasesManager.entitlementID`) — le code suppose que tout ça existe
-  déjà côté dashboard
+  déjà côté dashboard. Une fois fait : passer `PREMIUM_GATING_ENABLED=true`
+  côté backend, et ré-ajouter la vérification `purchases.isPremium` dans
+  `SettingsView.sentryAutoActionBinding` (retirée temporairement, voir
+  l'historique git)
 - La timeline Sentry a sa propre voie réelle (Fleet Telemetry, voir
   `deploy/README.md` §11) mais reste non déployée par défaut ; le champ
   `firedActions` de chaque entrée (ce que **Tesla lui-même** a déclenché,

@@ -105,9 +105,11 @@ export async function vehicleRoutes(app: FastifyInstance) {
   // entries are still recorded for everyone regardless (see ingestor.ts),
   // only reading them back is gated.
   app.get("/vehicles/:id/sentry-timeline", async (request, reply) => {
-    const user = await prisma.user.findUniqueOrThrow({ where: { id: request.userId! } });
-    if (user.subscriptionStatus !== "premium") {
-      return reply.code(403).send({ error: "premium_required" });
+    if (env.PREMIUM_GATING_ENABLED) {
+      const user = await prisma.user.findUniqueOrThrow({ where: { id: request.userId! } });
+      if (user.subscriptionStatus !== "premium") {
+        return reply.code(403).send({ error: "premium_required" });
+      }
     }
 
     const { id } = request.params as { id: string };
