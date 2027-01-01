@@ -21,18 +21,17 @@ Pas de base de données.
 
    | Nom | Type | Valeur |
    |---|---|---|
-   | `phylytics.com` | `A` | adresse IP publique de la maison |
-   | `www.phylytics.com` | `CNAME` | `phylytics.com` |
+   | `contact.phylytics.com` | `A` | adresse IP publique de la maison |
 
-   Si l'adresse IP publique change, l'enregistrement `A` doit suivre :
-   planifier `update-dns.sh` (depuis ce dossier) toutes les 15 minutes.
+   Si l'adresse IP publique change, l'enregistrement doit suivre. Avec Route 53,
+   planifier `update-dns.sh` (depuis ce dossier) toutes les 15 minutes :
 
    ```bash
    HOSTED_ZONE_ID=identifiant-de-la-zone ./update-dns.sh
    ```
 
-4. Dans Nginx Proxy Manager, ajouter un « Proxy Host » : noms `phylytics.com` et
-   `www.phylytics.com`, schéma `http`, l'adresse `SITE_STATIC_IP`, port `80`.
+4. Dans Nginx Proxy Manager, ajouter un « Proxy Host » : nom
+   `contact.phylytics.com`, schéma `http`, l'adresse `SITE_STATIC_IP`, port `80`.
    Onglet SSL : demander un certificat Let's Encrypt et activer « Force SSL ».
 
 ## En cas de problème

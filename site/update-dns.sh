@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fait pointer phylytics.com (Route 53) vers l'adresse IP publique actuelle.
+# Fait pointer contact.phylytics.com (Route 53) vers l'adresse IP publique actuelle.
 # Utile seulement si cette adresse change : à planifier toutes les 15 minutes.
 #
 # Usage : HOSTED_ZONE_ID=Z123... ./update-dns.sh
@@ -13,4 +13,4 @@ IP="$(curl -fsS --max-time 10 https://checkip.amazonaws.com)"
 
 aws route53 change-resource-record-sets \
   --hosted-zone-id "$HOSTED_ZONE_ID" \
-  --change-batch "{\"Changes\":[{\"Action\":\"UPSERT\",\"ResourceRecordSet\":{\"Name\":\"phylytics.com\",\"Type\":\"A\",\"TTL\":300,\"ResourceRecords\":[{\"Value\":\"$IP\"}]}}]}"
+  --change-batch "{\"Changes\":[{\"Action\":\"UPSERT\",\"ResourceRecordSet\":{\"Name\":\"contact.phylytics.com\",\"Type\":\"A\",\"TTL\":300,\"ResourceRecords\":[{\"Value\":\"$IP\"}]}}]}"
