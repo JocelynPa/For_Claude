@@ -17,12 +17,19 @@ Pas de base de données.
    docker compose up -d --build
    ```
 
-3. Chez le fournisseur DNS, faire pointer le nom choisi (ex. `contact.mondomaine.fr`)
-   vers l'adresse IP publique de la maison. Si cette IP change, le nom doit être
-   mis à jour aussi (voir `deploy/update-route53-ip.sh`).
-4. Dans Nginx Proxy Manager, ajouter un « Proxy Host » : ce nom, schéma `http`,
-   l'adresse `SITE_STATIC_IP`, port `80`. Onglet SSL : demander un certificat
-   Let's Encrypt et activer « Force SSL ».
+3. Chez le fournisseur DNS de `phylytics.com`, créer :
+
+   | Nom | Type | Valeur |
+   |---|---|---|
+   | `phylytics.com` | `A` | adresse IP publique de la maison |
+   | `www.phylytics.com` | `CNAME` | `phylytics.com` |
+
+   Si l'adresse IP publique change, l'enregistrement `A` doit être mis à jour
+   aussi. Avec Route 53, utiliser une copie de `deploy/update-route53-ip.sh`
+   (avec `RECORD_NAME="phylytics.com"` et l'identifiant de la zone de ce domaine).
+4. Dans Nginx Proxy Manager, ajouter un « Proxy Host » : noms `phylytics.com` et
+   `www.phylytics.com`, schéma `http`, l'adresse `SITE_STATIC_IP`, port `80`.
+   Onglet SSL : demander un certificat Let's Encrypt et activer « Force SSL ».
 
 ## En cas de problème
 
