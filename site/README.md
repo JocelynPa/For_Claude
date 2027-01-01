@@ -17,14 +17,18 @@ Pas de base de données.
    docker compose up -d --build
    ```
 
-3. Chez le fournisseur DNS de `phylytics.com`, créer :
+3. Dans Route 53, zone `phylytics.com`, créer un seul enregistrement.
+
+   **Option simple**, si `deploy/update-route53-ip.sh` tourne déjà sur le NAS :
 
    | Nom | Type | Valeur |
    |---|---|---|
-   | `contact.phylytics.com` | `A` | adresse IP publique de la maison |
+   | `contact.phylytics.com` | `CNAME` | `companion.jp-engineering.fr` |
 
-   Si l'adresse IP publique change, l'enregistrement doit suivre. Avec Route 53,
-   planifier `update-dns.sh` (depuis ce dossier) toutes les 15 minutes :
+   Le sous-domaine suit alors les changements d'adresse IP, sans rien planifier.
+
+   **Sinon**, un enregistrement `A` vers l'adresse IP publique de la maison, mis à
+   jour en planifiant `update-dns.sh` (AWS CLI requise) toutes les 15 minutes :
 
    ```bash
    HOSTED_ZONE_ID=identifiant-de-la-zone ./update-dns.sh
